@@ -1,4 +1,5 @@
 const TAU = Math.PI * 2;
+const BAVARIAN_BLUE = '#29a9df';
 
 export class Renderer {
   constructor(canvas) {
@@ -113,10 +114,10 @@ export class Renderer {
     ctx.fill();
 
     this.drawFerrisWheel(this.width * 0.79, this.height * 0.22, Math.min(this.width, this.height) * 0.115);
-    this.drawTent(this.width * 0.12, horizon + 4, this.height * 0.12, '#d99a52', '#1267b3');
-    this.drawTent(this.width * 0.28, horizon + 5, this.height * 0.09, '#e0a75d', '#2c7fc2');
-    this.drawTent(this.width * 0.52, horizon + 4, this.height * 0.1, '#cd8845', '#1267b3');
-    this.drawTent(this.width * 0.93, horizon + 5, this.height * 0.085, '#e0a75d', '#2c7fc2');
+    this.drawTent(this.width * 0.12, horizon + 4, this.height * 0.12, '#d99a52', BAVARIAN_BLUE);
+    this.drawTent(this.width * 0.28, horizon + 5, this.height * 0.09, '#e0a75d', BAVARIAN_BLUE);
+    this.drawTent(this.width * 0.52, horizon + 4, this.height * 0.1, '#cd8845', BAVARIAN_BLUE);
+    this.drawTent(this.width * 0.93, horizon + 5, this.height * 0.085, '#e0a75d', BAVARIAN_BLUE);
   }
 
   drawCloud(x, y, size) {
@@ -343,6 +344,35 @@ export class Renderer {
     ctx.restore();
   }
 
+  drawFlagCloth(points, size, color) {
+    const ctx = this.ctx;
+    ctx.fillStyle = '#f7f3e8';
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    for (let index = 1; index < points.length; index += 1) {
+      ctx.lineTo(points[index].x, points[index].y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.save();
+    ctx.clip();
+    const centerX = points.reduce((total, point) => total + point.x, 0) / points.length;
+    const centerY = points.reduce((total, point) => total + point.y, 0) / points.length;
+    ctx.translate(centerX, centerY);
+    ctx.rotate(-Math.PI / 4);
+    const cell = Math.max(2, size * 0.1);
+    const cells = Math.ceil((size * 0.55) / cell);
+    ctx.fillStyle = color;
+    for (let row = -cells; row <= cells; row += 1) {
+      for (let column = -cells; column <= cells; column += 1) {
+        if ((row + column) % 2 === 0) {
+          ctx.fillRect(column * cell, row * cell, cell * 1.03, cell * 1.03);
+        }
+      }
+    }
+    ctx.restore();
+  }
+
   drawTentFlag(x, baseY, size, color) {
     const ctx = this.ctx;
     ctx.save();
@@ -353,29 +383,12 @@ export class Renderer {
     ctx.moveTo(0, 0);
     ctx.lineTo(0, -size);
     ctx.stroke();
-    ctx.fillStyle = '#f7f3e8';
-    ctx.beginPath();
-    ctx.moveTo(0, -size);
-    ctx.lineTo(size * 0.42, -size * 0.92);
-    ctx.lineTo(size * 0.34, -size * 0.55);
-    ctx.lineTo(0, -size * 0.63);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(size * 0.1, -size * 0.97);
-    ctx.lineTo(size * 0.22, -size * 0.94);
-    ctx.lineTo(size * 0.17, -size * 0.59);
-    ctx.lineTo(size * 0.05, -size * 0.62);
-    ctx.closePath();
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(size * 0.29, -size * 0.89);
-    ctx.lineTo(size * 0.38, -size * 0.86);
-    ctx.lineTo(size * 0.32, -size * 0.57);
-    ctx.lineTo(size * 0.24, -size * 0.59);
-    ctx.closePath();
-    ctx.fill();
+    this.drawFlagCloth([
+      { x: 0, y: -size },
+      { x: size * 0.42, y: -size * 0.92 },
+      { x: size * 0.34, y: -size * 0.55 },
+      { x: 0, y: -size * 0.63 },
+    ], size, color);
     ctx.fillStyle = '#ffd45e';
     ctx.beginPath();
     ctx.arc(0, -size, Math.max(0.6, size * 0.035), 0, TAU);
@@ -440,7 +453,7 @@ export class Renderer {
       const point = this.project(left ? -0.82 : 2.82, z);
       const size = Math.min(this.width, this.height) * 0.18 * point.scale;
       if (index % 4 === 0) {
-        this.drawTent(point.x, point.y, size, '#d99a52', '#1267b3');
+        this.drawTent(point.x, point.y, size, '#d99a52', BAVARIAN_BLUE);
       } else if (index % 4 === 2) {
         this.drawFlag(point.x, point.y, size * 0.85);
       } else {
@@ -478,20 +491,12 @@ export class Renderer {
     ctx.moveTo(0, 0);
     ctx.lineTo(0, -size);
     ctx.stroke();
-    ctx.fillStyle = '#f7f3e8';
-    ctx.beginPath();
-    ctx.moveTo(0, -size);
-    ctx.lineTo(size * 0.55, -size * 0.87);
-    ctx.lineTo(0, -size * 0.7);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#1267b3';
-    ctx.beginPath();
-    ctx.moveTo(0, -size * 0.86);
-    ctx.lineTo(size * 0.34, -size * 0.8);
-    ctx.lineTo(0, -size * 0.73);
-    ctx.closePath();
-    ctx.fill();
+    this.drawFlagCloth([
+      { x: 0, y: -size },
+      { x: size * 0.55, y: -size * 0.92 },
+      { x: size * 0.48, y: -size * 0.55 },
+      { x: 0, y: -size * 0.63 },
+    ], size, BAVARIAN_BLUE);
     ctx.restore();
   }
 
