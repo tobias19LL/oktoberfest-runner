@@ -635,13 +635,30 @@ export class Renderer {
     ctx.restore();
   }
 
+  drawPlayerLimb(points, color, width) {
+    const ctx = this.ctx;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    for (let index = 1; index < points.length; index += 1) {
+      ctx.lineTo(points[index].x, points[index].y);
+    }
+    ctx.stroke();
+  }
+
   drawPlayer(state) {
     const ctx = this.ctx;
     const ground = this.project(this.lanePosition, 0);
     const point = this.project(this.lanePosition, 0, state.jumpHeight);
     const size = Math.min(this.width * 0.14, this.height * 0.23);
-    const running = state.status === 'running';
-    const phase = running && !this.reducedMotion ? Math.sin(this.time * 15) : 0;
+    const animated = !this.reducedMotion && state.elapsed > 0;
+    const airborne = state.jumpHeight > 0 || state.jumpVelocity > 0;
+    const cycle = state.elapsed * (10 + state.speed * 0.16);
+    const bob = animated && !airborne ? Math.abs(Math.sin(cycle)) * size * 0.035 : 0;
+    const runTilt = animated && !airborne ? -0.035 + Math.sin(cycle) * 0.018 : 0;
 
     ctx.fillStyle = `rgba(25,42,35,${0.25 - Math.min(state.jumpHeight, 2) * 0.07})`;
     ctx.beginPath();
@@ -649,35 +666,72 @@ export class Renderer {
     ctx.fill();
 
     ctx.save();
-    ctx.translate(point.x, point.y);
-    ctx.rotate((state.lane - this.lanePosition) * -0.13);
+    ctx.translate(point.x, point.y - bob);
+    ctx.rotate((state.lane - this.lanePosition) * -0.13 + runTilt);
 
-    ctx.strokeStyle = '#f0c39d';
-    ctx.lineWidth = size * 0.1;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-size * 0.2, -size * 0.55);
-    ctx.lineTo(-size * (0.32 + phase * 0.06), -size * 0.28);
-    ctx.moveTo(size * 0.2, -size * 0.55);
-    ctx.lineTo(size * (0.32 - phase * 0.06), -size * 0.3);
-    ctx.stroke();
+    const legs = [];
+    for (const side of [-1, 1]) {
+      const offset = side === -1 ? 0 : Math.PI;
+      const stride = animated && !airborne ? Math.sin(cycle + offset) : 0;
+      const lift = animated && !airborne ? Math.max(0, stride) : 0;
+      const hip = { x: side * size * 0.12, y: -size * 0.3 };
+      let knee = { x: side * size * 0.13, y: -size * 0.16 };
+      let ankle = { x: side * size * 0.14, y: -size * 0.035 };
+      if (airborne) {
+        knee = { x: side * size * 0.2, y: -size * 0.22 };
+        ankle = { x: side * size * 0.1, y: -size * 0.11 };
+      } else if (animated) {
+        knee = {
+          x: size * (side * 0.12 + stride * 0.07),
+          y: -size * (0.17 + lift * 0.06),
+        };
+        ankle = {
+          x: size * (side * 0.13 + stride * 0.15),
+          y: -size * (0.035 + lift * 0.12) + (lift === 0 ? bob : 0),
+        };
+      }
+      const toe = {
+        x: ankle.x + side * size * 0.07 + stride * size * 0.025,
+        y: ankle.y + size * 0.015,
+      };
+      legs.push({ side, hip, knee, ankle, toe });
+    }
 
-    ctx.strokeStyle = '#3b302b';
-    ctx.lineWidth = size * 0.12;
+    for (const leg of legs) {
+      const trouserColor = leg.side === 1 ? '#302820' : '#3b302b';
+      this.drawPlayerLimb([leg.hip, leg.knee], trouserColor, size * 0.11);
+      this.drawPlayerLimb([leg.knee, leg.ankle], trouserColor, size * 0.09);
+      this.drawPlayerLimb([leg.ankle, leg.toe], '#1f2c33', size * 0.09);
+    }
+
+    const arms = [];
+    for (const side of [-1, 1]) {
+      const offset = side === -1 ? Math.PI : 0;
+      const swing = animated && !airborne ? Math.sin(cycle + offset) : 0;
+      const shoulder = { x: side * size * 0.23, y: -size * 0.62 };
+      let elbow = { x: side * size * 0.28, y: -size * 0.47 };
+      let hand = { x: side * size * 0.2, y: -size * 0.35 };
+      if (airborne) {
+        elbow = { x: side * size * 0.34, y: -size * 0.78 };
+        hand = { x: side * size * 0.27, y: -size * 0.98 };
+      } else if (animated) {
+        elbow = {
+          x: size * (side * 0.28 + swing * 0.04),
+          y: -size * (0.47 + Math.max(0, swing) * 0.05),
+        };
+        hand = {
+          x: size * (side * 0.2 + swing * 0.11),
+          y: -size * (0.35 + Math.max(0, -swing) * 0.18),
+        };
+      }
+      arms.push({ shoulder, elbow, hand });
+    }
+
+    this.drawPlayerLimb([arms[1].shoulder, arms[1].elbow, arms[1].hand], '#d9a67f', size * 0.085);
+    ctx.fillStyle = '#d9a67f';
     ctx.beginPath();
-    ctx.moveTo(-size * 0.12, -size * 0.3);
-    ctx.lineTo(-size * (0.13 + phase * 0.09), -size * 0.03);
-    ctx.moveTo(size * 0.12, -size * 0.3);
-    ctx.lineTo(size * (0.13 - phase * 0.09), -size * 0.03);
-    ctx.stroke();
-    ctx.strokeStyle = '#1f2c33';
-    ctx.lineWidth = size * 0.09;
-    ctx.beginPath();
-    ctx.moveTo(-size * (0.13 + phase * 0.09), -size * 0.04);
-    ctx.lineTo(-size * (0.22 + phase * 0.09), -size * 0.02);
-    ctx.moveTo(size * (0.13 - phase * 0.09), -size * 0.04);
-    ctx.lineTo(size * (0.22 - phase * 0.09), -size * 0.02);
-    ctx.stroke();
+    ctx.arc(arms[1].hand.x, arms[1].hand.y, size * 0.045, 0, TAU);
+    ctx.fill();
 
     ctx.fillStyle = '#f7f3e8';
     ctx.beginPath();
@@ -706,6 +760,12 @@ export class Renderer {
     ctx.lineTo(size * 0.1, -size * 0.4);
     ctx.stroke();
 
+    this.drawPlayerLimb([arms[0].shoulder, arms[0].elbow, arms[0].hand], '#f0c39d', size * 0.085);
+    ctx.fillStyle = '#f0c39d';
+    ctx.beginPath();
+    ctx.arc(arms[0].hand.x, arms[0].hand.y, size * 0.045, 0, TAU);
+    ctx.fill();
+
     ctx.fillStyle = '#efbe96';
     ctx.beginPath();
     ctx.arc(0, -size * 0.9, size * 0.18, 0, TAU);
@@ -728,11 +788,12 @@ export class Renderer {
     ctx.lineTo(-size * 0.07, -size * 1.07);
     ctx.closePath();
     ctx.fill();
+    const featherSway = animated ? Math.sin(cycle * 0.5) * size * 0.035 : 0;
     ctx.strokeStyle = '#f7f3e8';
     ctx.lineWidth = size * 0.035;
     ctx.beginPath();
     ctx.moveTo(size * 0.13, -size * 1.16);
-    ctx.quadraticCurveTo(size * 0.34, -size * 1.35, size * 0.28, -size * 1.08);
+    ctx.quadraticCurveTo(size * 0.34 + featherSway, -size * 1.35, size * 0.28 + featherSway, -size * 1.08);
     ctx.stroke();
     ctx.restore();
   }
