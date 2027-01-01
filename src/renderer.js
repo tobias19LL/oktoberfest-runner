@@ -113,10 +113,10 @@ export class Renderer {
     ctx.fill();
 
     this.drawFerrisWheel(this.width * 0.79, this.height * 0.22, Math.min(this.width, this.height) * 0.115);
-    this.drawTent(this.width * 0.12, horizon + 4, this.height * 0.12, '#f7f3e8', '#1267b3');
-    this.drawTent(this.width * 0.28, horizon + 5, this.height * 0.09, '#fff7df', '#2c7fc2');
-    this.drawTent(this.width * 0.52, horizon + 4, this.height * 0.1, '#f7f3e8', '#1267b3');
-    this.drawTent(this.width * 0.93, horizon + 5, this.height * 0.085, '#fff7df', '#2c7fc2');
+    this.drawTent(this.width * 0.12, horizon + 4, this.height * 0.12, '#d99a52', '#1267b3');
+    this.drawTent(this.width * 0.28, horizon + 5, this.height * 0.09, '#e0a75d', '#2c7fc2');
+    this.drawTent(this.width * 0.52, horizon + 4, this.height * 0.1, '#cd8845', '#1267b3');
+    this.drawTent(this.width * 0.93, horizon + 5, this.height * 0.085, '#e0a75d', '#2c7fc2');
   }
 
   drawCloud(x, y, size) {
@@ -169,39 +169,216 @@ export class Renderer {
 
   drawTent(x, baseY, size, primary, secondary) {
     const ctx = this.ctx;
-    const width = size * 1.45;
-    const height = size * 0.72;
+    const width = size * 1.72;
+    const wallHeight = size * 0.62;
+    const roofHeight = size * 0.58;
+    const left = -width * 0.5;
+    const right = width * 0.5;
+    const eaveY = -wallHeight;
+    const peakY = eaveY - roofHeight;
     ctx.save();
     ctx.translate(x, baseY);
-    ctx.fillStyle = primary;
-    ctx.fillRect(-width * 0.42, -height * 0.55, width * 0.84, height * 0.55);
-    for (let index = 0; index < 6; index += 1) {
-      const left = -width * 0.5 + index * width / 6;
-      ctx.fillStyle = index % 2 === 0 ? secondary : primary;
+
+    ctx.fillStyle = 'rgba(46,28,20,.22)';
+    ctx.beginPath();
+    ctx.ellipse(0, size * 0.025, width * 0.55, size * 0.07, 0, 0, TAU);
+    ctx.fill();
+
+    ctx.fillStyle = '#75452c';
+    ctx.fillRect(width * 0.24, -wallHeight * 0.72, width * 0.34, wallHeight * 0.72);
+    ctx.fillStyle = '#4c5154';
+    ctx.beginPath();
+    ctx.moveTo(width * 0.18, -wallHeight * 0.72);
+    ctx.lineTo(width * 0.4, -wallHeight * 1.08);
+    ctx.lineTo(width * 0.64, -wallHeight * 0.72);
+    ctx.closePath();
+    ctx.fill();
+
+    const facade = ctx.createLinearGradient(left, 0, right, 0);
+    facade.addColorStop(0, '#7b4329');
+    facade.addColorStop(0.42, primary);
+    facade.addColorStop(1, '#8b4e2d');
+    ctx.fillStyle = facade;
+    ctx.fillRect(left, eaveY, width, wallHeight);
+
+    ctx.fillStyle = '#4c5154';
+    ctx.beginPath();
+    ctx.moveTo(left - width * 0.07, eaveY);
+    ctx.lineTo(0, peakY);
+    ctx.lineTo(right + width * 0.07, eaveY);
+    ctx.closePath();
+    ctx.fill();
+
+    const gable = ctx.createLinearGradient(0, peakY, 0, eaveY);
+    gable.addColorStop(0, '#e0a45d');
+    gable.addColorStop(1, primary);
+    ctx.fillStyle = gable;
+    ctx.beginPath();
+    ctx.moveTo(left + width * 0.07, eaveY);
+    ctx.lineTo(0, peakY + roofHeight * 0.13);
+    ctx.lineTo(right - width * 0.07, eaveY);
+    ctx.closePath();
+    ctx.fill();
+
+    for (const offset of [-0.34, -0.17, 0.17, 0.34]) {
+      const windowX = width * offset;
+      const windowY = -wallHeight * 0.88;
+      const windowWidth = width * 0.085;
+      const windowHeight = wallHeight * 0.25;
+      ctx.fillStyle = 'rgba(255,211,122,.18)';
+      ctx.fillRect(windowX - windowWidth * 0.75, windowY - windowWidth * 0.25, windowWidth * 2.5, windowHeight * 1.35);
+      ctx.fillStyle = '#54352a';
+      ctx.fillRect(windowX - windowWidth * 0.55, windowY - size * 0.025, windowWidth * 1.1, windowHeight + size * 0.05);
+      ctx.fillStyle = '#ffd78a';
+      ctx.fillRect(windowX - windowWidth * 0.4, windowY, windowWidth * 0.8, windowHeight);
+      ctx.strokeStyle = '#7a4a2d';
+      ctx.lineWidth = Math.max(0.6, size * 0.012);
       ctx.beginPath();
-      ctx.moveTo(0, -height * 1.25);
-      ctx.lineTo(left, -height * 0.52);
-      ctx.lineTo(left + width / 6, -height * 0.52);
-      ctx.closePath();
+      ctx.moveTo(windowX, windowY);
+      ctx.lineTo(windowX, windowY + windowHeight);
+      ctx.moveTo(windowX - windowWidth * 0.4, windowY + windowHeight * 0.5);
+      ctx.lineTo(windowX + windowWidth * 0.4, windowY + windowHeight * 0.5);
+      ctx.stroke();
+    }
+
+    const doorWidth = width * 0.14;
+    const doorHeight = wallHeight * 0.38;
+    ctx.fillStyle = '#4b2d22';
+    ctx.fillRect(-doorWidth * 0.6, -doorHeight - size * 0.025, doorWidth * 1.2, doorHeight + size * 0.025);
+    ctx.fillStyle = '#f2b95f';
+    ctx.fillRect(-doorWidth * 0.42, -doorHeight, doorWidth * 0.84, doorHeight);
+
+    ctx.strokeStyle = '#60402c';
+    ctx.lineWidth = Math.max(0.7, size * 0.022);
+    ctx.beginPath();
+    for (const beamX of [left, left + width * 0.25, right - width * 0.25, right]) {
+      ctx.moveTo(beamX, eaveY);
+      ctx.lineTo(beamX, 0);
+    }
+    for (const beamY of [eaveY, -wallHeight * 0.5, -wallHeight * 0.06]) {
+      ctx.moveTo(left, beamY);
+      ctx.lineTo(right, beamY);
+    }
+    ctx.moveTo(left + width * 0.07, eaveY);
+    ctx.lineTo(0, peakY + roofHeight * 0.13);
+    ctx.lineTo(right - width * 0.07, eaveY);
+    ctx.moveTo(0, peakY + roofHeight * 0.13);
+    ctx.lineTo(0, eaveY);
+    ctx.moveTo(-width * 0.22, eaveY);
+    ctx.lineTo(0, eaveY - roofHeight * 0.48);
+    ctx.lineTo(width * 0.22, eaveY);
+    ctx.stroke();
+
+    if (size > 30) {
+      const signY = peakY + roofHeight * 0.52;
+      ctx.fillStyle = '#63402a';
+      ctx.fillRect(-width * 0.17, signY, width * 0.34, size * 0.14);
+      ctx.fillStyle = '#ffe0a0';
+      ctx.font = `700 ${Math.max(5, size * 0.075)}px Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('WIESN', 0, signY + size * 0.07);
+    }
+
+    const balconyY = -wallHeight * 0.46;
+    ctx.fillStyle = '#5b3828';
+    ctx.fillRect(left + width * 0.04, balconyY, width * 0.92, size * 0.045);
+    ctx.strokeStyle = '#6b4130';
+    ctx.lineWidth = Math.max(0.6, size * 0.016);
+    ctx.beginPath();
+    ctx.moveTo(left + width * 0.04, balconyY - size * 0.11);
+    ctx.lineTo(right - width * 0.04, balconyY - size * 0.11);
+    for (let index = 0; index <= 10; index += 1) {
+      const railX = left + width * (0.04 + index * 0.092);
+      ctx.moveTo(railX, balconyY - size * 0.11);
+      ctx.lineTo(railX, balconyY);
+    }
+    ctx.stroke();
+    this.drawFlowerGarland(0, balconyY - size * 0.1, width * 0.88, size);
+
+    ctx.strokeStyle = '#4c382b';
+    ctx.lineWidth = Math.max(0.6, size * 0.012);
+    ctx.beginPath();
+    ctx.moveTo(left, eaveY + size * 0.02);
+    ctx.quadraticCurveTo(0, eaveY + size * 0.16, right, eaveY + size * 0.02);
+    ctx.stroke();
+    ctx.fillStyle = '#ffe3a0';
+    for (let index = 0; index < 9; index += 1) {
+      const ratio = index / 8;
+      const bulbX = left + width * ratio;
+      const bulbY = eaveY + size * (0.02 + Math.sin(ratio * Math.PI) * 0.07);
+      ctx.beginPath();
+      ctx.arc(bulbX, bulbY, Math.max(0.55, size * 0.018), 0, TAU);
       ctx.fill();
     }
-    ctx.fillStyle = secondary;
-    ctx.fillRect(-width * 0.42, -height * 0.55, width * 0.08, height * 0.55);
-    ctx.fillRect(width * 0.34, -height * 0.55, width * 0.08, height * 0.55);
-    ctx.fillStyle = '#704c35';
-    ctx.fillRect(-width * 0.09, -height * 0.34, width * 0.18, height * 0.34);
-    ctx.strokeStyle = '#6b5140';
-    ctx.lineWidth = Math.max(1, size * 0.018);
+
+    this.drawTentFlag(left - width * 0.03, 0, size * 1.28, secondary);
+    this.drawTentFlag(right + width * 0.03, 0, size * 1.12, secondary);
+    ctx.restore();
+  }
+
+  drawFlowerGarland(x, y, width, size) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = '#285c3a';
+    ctx.lineWidth = Math.max(1, size * 0.045);
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(0, -height * 1.25);
-    ctx.lineTo(0, -height * 1.55);
+    ctx.moveTo(-width * 0.5, 0);
+    ctx.quadraticCurveTo(0, size * 0.14, width * 0.5, 0);
     ctx.stroke();
+    if (size > 16) {
+      const colors = ['#f6b2c1', '#fff0d0', '#c94f64', '#7e1f3f'];
+      for (let index = 0; index < 12; index += 1) {
+        const ratio = index / 11;
+        const flowerX = -width * 0.5 + width * ratio;
+        const flowerY = Math.sin(ratio * Math.PI) * size * 0.07;
+        ctx.fillStyle = colors[index % colors.length];
+        ctx.beginPath();
+        ctx.arc(flowerX, flowerY, Math.max(0.6, size * 0.025), 0, TAU);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  drawTentFlag(x, baseY, size, color) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(x, baseY);
+    ctx.strokeStyle = '#eadcbf';
+    ctx.lineWidth = Math.max(0.7, size * 0.025);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -size);
+    ctx.stroke();
+    ctx.fillStyle = '#f7f3e8';
+    ctx.beginPath();
+    ctx.moveTo(0, -size);
+    ctx.lineTo(size * 0.42, -size * 0.92);
+    ctx.lineTo(size * 0.34, -size * 0.55);
+    ctx.lineTo(0, -size * 0.63);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(size * 0.1, -size * 0.97);
+    ctx.lineTo(size * 0.22, -size * 0.94);
+    ctx.lineTo(size * 0.17, -size * 0.59);
+    ctx.lineTo(size * 0.05, -size * 0.62);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(size * 0.29, -size * 0.89);
+    ctx.lineTo(size * 0.38, -size * 0.86);
+    ctx.lineTo(size * 0.32, -size * 0.57);
+    ctx.lineTo(size * 0.24, -size * 0.59);
+    ctx.closePath();
+    ctx.fill();
     ctx.fillStyle = '#ffd45e';
     ctx.beginPath();
-    ctx.moveTo(0, -height * 1.55);
-    ctx.lineTo(width * 0.18, -height * 1.47);
-    ctx.lineTo(0, -height * 1.39);
-    ctx.closePath();
+    ctx.arc(0, -size, Math.max(0.6, size * 0.035), 0, TAU);
     ctx.fill();
     ctx.restore();
   }
@@ -263,7 +440,7 @@ export class Renderer {
       const point = this.project(left ? -0.82 : 2.82, z);
       const size = Math.min(this.width, this.height) * 0.18 * point.scale;
       if (index % 4 === 0) {
-        this.drawTent(point.x, point.y, size, '#fff8e8', '#1267b3');
+        this.drawTent(point.x, point.y, size, '#d99a52', '#1267b3');
       } else if (index % 4 === 2) {
         this.drawFlag(point.x, point.y, size * 0.85);
       } else {
