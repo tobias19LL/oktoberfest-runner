@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0d4f8b">
+    <meta name="description" content="Wiesn Rush – das Oktoberfest-Endless-Runner-Spiel mit Bierfässern und Maßkrügen.">
+    <title>Wiesn Rush – Oktoberfest Runner</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <div class="brand" aria-label="Wiesn Rush">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><path d="M12 15h23v25H12z" fill="currentColor"/><path d="M35 20h4a6 6 0 0 1 0 12h-4" fill="none" stroke="currentColor" stroke-width="4"/><path d="M11 16a5 5 0 0 1 5-5 6 6 0 0 1 11-2 6 6 0 0 1 9 7" fill="#fff"/><path d="M18 25l6-5 6 5-6 5z" fill="#1267b3"/></svg>
+          </span>
+          <span class="brand-name">WIESN <strong>RUSH</strong></span>
+        </div>
+        <div class="top-actions">
+          <button class="icon-button" id="sound-button" type="button" aria-label="Sound ausschalten" aria-pressed="true">
+            <span id="sound-icon" aria-hidden="true">♪</span>
+            <span class="button-label" id="sound-label">Sound an</span>
+          </button>
+          <button class="icon-button" id="pause-button" type="button" aria-label="Spiel pausieren" disabled>
+            <span aria-hidden="true">Ⅱ</span>
+            <span class="button-label">Pause</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="game-frame" aria-label="Wiesn Rush Spielbereich">
+        <canvas id="game-canvas" tabindex="0" aria-label="Endless Runner: Weiche Bierfässern aus und sammle Maßkrüge.">
+          Dein Browser unterstützt leider kein Canvas.
+        </canvas>
+
+        <div class="hud" aria-label="Spielstand">
+          <div class="hud-card hud-score">
+            <span class="hud-label">Punkte</span>
+            <strong id="score">0</strong>
+          </div>
+          <div class="hud-card">
+            <span class="mug-icon" aria-hidden="true"></span>
+            <span class="hud-label">Maße</span>
+            <strong id="mugs">0</strong>
+          </div>
+          <div class="hud-card hud-distance">
+            <span class="hud-label">Strecke</span>
+            <strong id="distance">0 m</strong>
+          </div>
+        </div>
+
+        <div class="overlay" id="start-screen">
+          <div class="panel start-panel">
+            <p class="eyebrow"><span></span> Die Wiesn ruft <span></span></p>
+            <h1>Fass ohne<br><em>Boden.</em></h1>
+            <p class="intro">Renn über die Wiesn, weiche rollenden Bierfässern aus und sammle so viele Maßkrüge wie möglich.</p>
+            <button class="primary-button" id="start-button" type="button">
+              <span>Jetzt loslegen</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <div class="record-line">Dein Wiesn-Rekord <strong id="highscore">0</strong></div>
+            <div class="controls-hint" aria-label="Steuerung">
+              <span><kbd>←</kbd><kbd>→</kbd> Spur wechseln</span>
+              <span><kbd>↑</kbd> oder <kbd>Space</kbd> springen</span>
+            </div>
+          </div>
+          <div class="start-badge" aria-hidden="true">
+            <span class="badge-ring"></span>
+            <span class="badge-mug">🍺</span>
+            <strong>100 %<small>Wiesn-Gefühl</small></strong>
+          </div>
+        </div>
+
+        <div class="overlay" id="pause-screen" hidden>
+          <div class="panel compact-panel">
+            <p class="eyebrow">Kurze Rast</p>
+            <h2>Maßpause.</h2>
+            <p>Die Fässer warten auf dich.</p>
+            <button class="primary-button" id="resume-button" type="button"><span>Weiterrennen</span><span aria-hidden="true">→</span></button>
+            <span class="key-hint">oder drücke <kbd>Esc</kbd></span>
+          </div>
+        </div>
+
+        <div class="overlay" id="game-over-screen" hidden>
+          <div class="panel compact-panel game-over-panel">
+            <p class="eyebrow">Das Fass war schneller</p>
+            <h2>Prost &amp; vorbei!</h2>
+            <div class="result-grid">
+              <div><span>Punkte</span><strong id="final-score">0</strong></div>
+              <div><span>Maße</span><strong id="final-mugs">0</strong></div>
+              <div><span>Strecke</span><strong id="final-distance">0 m</strong></div>
+            </div>
+            <p class="new-record" id="new-record" hidden>Neuer Wiesn-Rekord!</p>
+            <button class="primary-button" id="restart-button" type="button"><span>Noch eine Runde</span><span aria-hidden="true">↻</span></button>
+            <span class="key-hint">oder drücke <kbd>Enter</kbd></span>
+          </div>
+        </div>
+
+        <div class="swipe-hint" aria-hidden="true">Wischen zum Steuern <span>↔</span></div>
+        <p class="sr-only" id="status-live" aria-live="polite"></p>
+      </section>
+
+      <footer class="footer">
+        <p>Gebraut für die Wiesn. <strong>Mit Maß, aber ohne Limit.</strong></p>
+        <div class="footer-controls"><span>Tastatur</span><i></i><span>Touch &amp; Swipe</span><i></i><span>Ohne Download</span></div>
+      </footer>
+    </main>
+    <script type="module" src="./src/game.js"></script>
+  </body>
+</html>
