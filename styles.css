@@ -226,6 +226,38 @@ canvas:focus-visible {
   border-radius: 0 5px 5px 0;
 }
 
+.hud-lives strong {
+  grid-column: 1 / -1;
+  color: #ffe49a;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+.magnet-status {
+  position: absolute;
+  z-index: 3;
+  top: 86px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(255,228,154,.55);
+  border-radius: 999px;
+  color: #fff3c4;
+  background: rgba(7,44,73,.86);
+  box-shadow: 0 0 20px rgba(255,221,92,.25);
+  font-size: 12px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.magnet-status strong {
+  min-width: 38px;
+  font-variant-numeric: tabular-nums;
+}
+
 .overlay {
   position: absolute;
   z-index: 4;
@@ -295,10 +327,24 @@ h2 {
 
 .intro {
   max-width: 410px;
-  margin-bottom: 24px;
+  margin-bottom: 12px;
   color: rgba(255,255,255,.82);
   font-size: 15px;
   line-height: 1.55;
+}
+
+.special-hint {
+  max-width: 410px;
+  margin-bottom: 20px;
+  color: #ffe49a;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.special-hint span {
+  margin-right: 5px;
+  color: var(--gold);
 }
 
 .primary-button {
@@ -600,12 +646,22 @@ kbd {
   }
 
   .hud-card {
-    min-width: 72px;
-    padding: 7px 10px;
+    min-width: 64px;
+    padding: 7px 8px;
   }
 
   .hud-card strong {
     font-size: 17px;
+  }
+
+  .hud-lives strong {
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+
+  .magnet-status {
+    top: 76px;
+    font-size: 11px;
   }
 
   .hud-label {
@@ -689,6 +745,10 @@ kbd {
 
   .intro {
     margin-bottom: 16px;
+  }
+
+  .special-hint {
+    display: none;
   }
 
   .controls-hint {

@@ -31,7 +31,7 @@
       </header>
 
       <section class="game-frame" aria-label="Wiesn Rush Spielbereich">
-        <canvas id="game-canvas" tabindex="0" aria-label="Endless Runner: Weiche Bierfässern aus und sammle Maßkrüge.">
+        <canvas id="game-canvas" tabindex="0" aria-label="Endless Runner: Weiche Bierfässern aus, sammle Maßkrüge und sichere dir mit goldenen Spezial-Maßkrügen Extraleben oder den Magnet.">
           Dein Browser unterstützt leider kein Canvas.
         </canvas>
 
@@ -45,10 +45,19 @@
             <span class="hud-label">Maße</span>
             <strong id="mugs">0</strong>
           </div>
+          <div class="hud-card hud-lives">
+            <span class="hud-label">Leben</span>
+            <strong id="lives" aria-label="1 von 3 Leben">♥♡♡</strong>
+          </div>
           <div class="hud-card hud-distance">
             <span class="hud-label">Strecke</span>
             <strong id="distance">0 m</strong>
           </div>
+        </div>
+        <div class="magnet-status" id="magnet-status" hidden>
+          <span aria-hidden="true">🧲</span>
+          <span>Magnet</span>
+          <strong id="magnet-time">5,0 s</strong>
         </div>
 
         <div class="overlay" id="start-screen">
@@ -56,6 +65,7 @@
             <p class="eyebrow"><span></span> Die Wiesn ruft <span></span></p>
             <h1>Fass ohne<br><em>Boden.</em></h1>
             <p class="intro">Renn über die Wiesn, weiche rollenden Bierfässern aus und sammle so viele Maßkrüge wie möglich.</p>
+            <p class="special-hint"><span aria-hidden="true">★</span> Goldene Spezial-Maße geben Extraleben – bei drei Leben stattdessen 5 Sekunden Magnet.</p>
             <button class="primary-button" id="start-button" type="button">
               <span>Jetzt loslegen</span>
               <span aria-hidden="true">→</span>

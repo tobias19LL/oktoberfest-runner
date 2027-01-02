@@ -6,6 +6,8 @@ import {
   fastFall,
   togglePause,
   updateGame,
+  MAX_LIVES,
+  MAGNET_DURATION,
 } from './core.js';
 import { Renderer } from './renderer.js';
 import { AudioEngine } from './audio.js';
@@ -13,6 +15,9 @@ import { AudioEngine } from './audio.js';
 const canvas = document.querySelector('#game-canvas');
 const scoreElement = document.querySelector('#score');
 const mugsElement = document.querySelector('#mugs');
+const livesElement = document.querySelector('#lives');
+const magnetStatus = document.querySelector('#magnet-status');
+const magnetTime = document.querySelector('#magnet-time');
 const distanceElement = document.querySelector('#distance');
 const highscoreElement = document.querySelector('#highscore');
 const finalScoreElement = document.querySelector('#final-score');
@@ -76,6 +81,14 @@ function updateSoundButton() {
 function updateHud() {
   scoreElement.textContent = formatNumber(state.score);
   mugsElement.textContent = formatNumber(state.mugs);
+  const lives = Math.max(0, Math.min(MAX_LIVES, state.lives));
+  livesElement.textContent = '♥'.repeat(lives) + '♡'.repeat(MAX_LIVES - lives);
+  livesElement.setAttribute('aria-label', `${lives} von ${MAX_LIVES} Leben`);
+  const magnetActive = state.magnetRemaining > 0;
+  magnetStatus.hidden = !magnetActive;
+  if (magnetActive) {
+    magnetTime.textContent = `${state.magnetRemaining.toFixed(1).replace('.', ',')} s`;
+  }
   distanceElement.textContent = `${formatNumber(state.distance)} m`;
   highscoreElement.textContent = formatNumber(highScore);
   const canPause = state.status === 'running' || state.status === 'paused';
@@ -90,6 +103,17 @@ function handleEvents() {
     if (event.type === 'start') {
       audio.play('start');
       audio.startMusic().catch(() => {});
+    } else if (event.type === 'life') {
+      audio.play('life');
+      statusLive.textContent = `Extraleben! Du hast jetzt ${state.lives} von ${MAX_LIVES} Leben.`;
+    } else if (event.type === 'magnet') {
+      audio.play('magnet');
+      statusLive.textContent = `Magnet aktiviert! ${MAGNET_DURATION} Sekunden Maßkrüge auf allen Spuren sammeln.`;
+    } else if (event.type === 'magnetEnd') {
+      statusLive.textContent = 'Der Magnet ist abgelaufen.';
+    } else if (event.type === 'lifeLost') {
+      audio.play('lifeLost');
+      statusLive.textContent = `Leben verloren. Du hast noch ${state.lives} von ${MAX_LIVES} Leben.`;
     } else if (['collect', 'jump', 'crash', 'move'].includes(event.type)) {
       audio.play(event.type);
     }

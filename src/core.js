@@ -1,11 +1,16 @@
 export const LANE_COUNT = 3;
 export const MAX_SPEED = 30;
+export const MAX_LIVES = 3;
+export const MAGNET_DURATION = 5;
 export const SPAWN_Z = 64;
 
 const GRAVITY = 24;
 const JUMP_VELOCITY = 9.2;
 const BARREL_CLEARANCE = 1;
 const DESPAWN_Z = -6;
+const SPECIAL_FIRST_SPAWN = 8;
+const SPECIAL_SPAWN_INTERVAL = 20;
+const INVULNERABILITY_DURATION = 1.5;
 
 function emit(state, type) {
   state.events.push({ type });
@@ -45,10 +50,14 @@ export function createInitialState(random = Math.random) {
     speed: 12,
     score: 0,
     mugs: 0,
+    lives: 1,
+    magnetRemaining: 0,
+    invulnerableRemaining: 0,
     elapsed: 0,
     entities: [],
     events: [],
     spawnIn: 0.6,
+    specialIn: SPECIAL_FIRST_SPAWN,
     nextId: 1,
     random,
   };
@@ -130,10 +139,45 @@ export function spawnWave(state) {
   addMugLine(state, lane, 5);
 }
 
+function collectMug(state, entity) {
+  entity.collected = true;
+  state.mugs += 1;
+  if (entity.type !== 'specialMug') {
+    emit(state, 'collect');
+  } else if (state.lives < MAX_LIVES) {
+    state.lives += 1;
+    emit(state, 'life');
+  } else {
+    state.magnetRemaining = MAGNET_DURATION;
+    emit(state, 'magnet');
+  }
+}
+
+function hitBarrel(state, entity) {
+  state.lives = Math.max(0, state.lives - 1);
+  if (state.lives === 0) {
+    entity.z = 0;
+    state.status = 'gameover';
+    emit(state, 'crash');
+    return;
+  }
+  entity.collected = true;
+  state.invulnerableRemaining = INVULNERABILITY_DURATION;
+  emit(state, 'lifeLost');
+}
+
 function updateStep(state, dt) {
   state.elapsed += dt;
   state.distance += state.speed * dt;
   state.speed = Math.min(MAX_SPEED, 12 + state.distance * 0.015);
+  if (state.magnetRemaining > 0) {
+    state.magnetRemaining = Math.max(0, state.magnetRemaining - dt);
+    if (state.magnetRemaining < 0.000001) {
+      state.magnetRemaining = 0;
+      emit(state, 'magnetEnd');
+    }
+  }
+  state.invulnerableRemaining = Math.max(0, state.invulnerableRemaining - dt);
 
   if (state.jumpHeight > 0 || state.jumpVelocity > 0) {
     state.jumpVelocity -= GRAVITY * dt;
@@ -150,20 +194,26 @@ function updateStep(state, dt) {
     spawnWave(state);
     state.spawnIn = Math.max(0.62, Math.min(1.6, 20 / state.speed));
   }
+  state.specialIn -= dt;
+  if (state.specialIn <= 0) {
+    addEntity(state, 'specialMug', randomLane(state), SPAWN_Z);
+    state.specialIn = SPECIAL_SPAWN_INTERVAL;
+  }
 
   for (const entity of state.entities) {
     entity.previousZ = entity.z;
     entity.z -= state.speed * dt;
-
-    if (entity.previousZ > 0 && entity.z <= 0 && entity.lane === state.lane) {
-      if (entity.type === 'mug') {
-        entity.collected = true;
-        state.mugs += 1;
-        emit(state, 'collect');
-      } else if (state.jumpHeight < BARREL_CLEARANCE) {
-        entity.z = 0;
-        state.status = 'gameover';
-        emit(state, 'crash');
+    const crossing = entity.previousZ > 0 && entity.z <= 0;
+    const mug = entity.type === 'mug' || entity.type === 'specialMug';
+    const magnetized = mug && state.magnetRemaining > 0;
+    if (!crossing || (!magnetized && entity.lane !== state.lane)) {
+      continue;
+    }
+    if (mug) {
+      collectMug(state, entity);
+    } else if (entity.type === 'barrel' && entity.lane === state.lane && state.jumpHeight < BARREL_CLEARANCE && state.invulnerableRemaining <= 0) {
+      hitBarrel(state, entity);
+      if (state.status === 'gameover') {
         break;
       }
     }

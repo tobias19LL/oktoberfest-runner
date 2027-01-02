@@ -69,6 +69,7 @@ export class Renderer {
     this.drawSky();
     this.drawGround();
     this.drawScenery();
+    this.drawMagnetField(state);
     const entities = state.entities
       .filter((entity) => entity.z > -2.5)
       .sort((a, b) => b.z - a.z);
@@ -76,7 +77,7 @@ export class Renderer {
       if (entity.type === 'barrel') {
         this.drawBarrel(entity);
       } else {
-        this.drawMug(entity);
+        this.drawMug(entity, state);
       }
     }
     this.drawPlayer(state);
@@ -575,19 +576,45 @@ export class Renderer {
     ctx.restore();
   }
 
-  drawMug(entity) {
+  drawMagnetField(state) {
+    if (!(state.magnetRemaining > 0)) {
+      return;
+    }
     const ctx = this.ctx;
+    const point = this.project(this.lanePosition, 0, 0.35);
+    const radius = Math.min(this.width * 0.3, this.height * 0.42);
+    const pulse = this.reducedMotion ? 0 : Math.sin(this.time * 8) * radius * 0.04;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, state.magnetRemaining) * 0.65;
+    ctx.strokeStyle = '#ffe66d';
+    ctx.lineWidth = Math.max(2, this.width * 0.003);
+    for (const scale of [0.72, 1, 1.28]) {
+      ctx.beginPath();
+      ctx.ellipse(point.x, point.y, radius * scale + pulse, radius * 0.3 * scale, 0, 0, TAU);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  drawMug(entity, state) {
+    const ctx = this.ctx;
+    const special = entity.type === 'specialMug';
     const bob = this.reducedMotion ? 0 : Math.sin(this.time * 5 + entity.id) * 0.08;
-    const point = this.project(entity.lane, entity.z, 0.38 + bob);
-    const size = this.width * 0.085 * point.scale;
+    let lane = entity.lane;
+    if (state.magnetRemaining > 0 && entity.z < 16 && entity.z > -2) {
+      const pull = 1 - Math.max(0, entity.z) / 16;
+      lane += (this.lanePosition - lane) * pull * 0.9;
+    }
+    const point = this.project(lane, entity.z, 0.38 + bob);
+    const size = this.width * (special ? 0.105 : 0.085) * point.scale;
     if (size < 2) {
       return;
     }
     ctx.save();
     ctx.translate(point.x, point.y);
-    ctx.shadowColor = 'rgba(255,221,92,.85)';
-    ctx.shadowBlur = size * 0.35;
-    ctx.strokeStyle = '#f4fbff';
+    ctx.shadowColor = special ? 'rgba(255,230,109,.95)' : 'rgba(255,221,92,.85)';
+    ctx.shadowBlur = size * (special ? 0.65 : 0.35);
+    ctx.strokeStyle = special ? '#fff0a6' : '#f4fbff';
     ctx.lineWidth = Math.max(1, size * 0.07);
     ctx.beginPath();
     ctx.arc(size * 0.34, -size * 0.38, size * 0.22, -Math.PI / 2, Math.PI / 2);
@@ -595,8 +622,8 @@ export class Renderer {
     ctx.shadowBlur = 0;
 
     const beer = ctx.createLinearGradient(0, -size * 0.8, 0, 0);
-    beer.addColorStop(0, '#ffe58b');
-    beer.addColorStop(1, '#e9a82e');
+    beer.addColorStop(0, special ? '#fff3a6' : '#ffe58b');
+    beer.addColorStop(1, special ? '#f5b942' : '#e9a82e');
     ctx.fillStyle = beer;
     ctx.beginPath();
     ctx.moveTo(-size * 0.3, -size * 0.75);
@@ -605,11 +632,11 @@ export class Renderer {
     ctx.quadraticCurveTo(0, size * 0.08, -size * 0.24, 0);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.9)';
+    ctx.strokeStyle = special ? '#fff3a6' : 'rgba(255,255,255,.9)';
     ctx.lineWidth = Math.max(1, size * 0.045);
     ctx.stroke();
 
-    ctx.fillStyle = '#fffdf2';
+    ctx.fillStyle = special ? '#fff8dc' : '#fffdf2';
     ctx.beginPath();
     ctx.arc(-size * 0.2, -size * 0.77, size * 0.16, 0, TAU);
     ctx.arc(0, -size * 0.84, size * 0.19, 0, TAU);
@@ -617,19 +644,40 @@ export class Renderer {
     ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.55)';
     ctx.fillRect(-size * 0.18, -size * 0.62, size * 0.055, size * 0.45);
-    ctx.fillStyle = '#1267b3';
-    ctx.beginPath();
-    ctx.moveTo(0, -size * 0.52);
-    ctx.lineTo(size * 0.11, -size * 0.38);
-    ctx.lineTo(0, -size * 0.24);
-    ctx.lineTo(-size * 0.11, -size * 0.38);
-    ctx.closePath();
-    ctx.fill();
+    if (special) {
+      ctx.fillStyle = '#fff8c9';
+      ctx.strokeStyle = '#9b6a16';
+      ctx.lineWidth = Math.max(1, size * 0.025);
+      ctx.beginPath();
+      for (let index = 0; index < 10; index += 1) {
+        const angle = -Math.PI / 2 + index * Math.PI / 5;
+        const radius = index % 2 === 0 ? size * 0.16 : size * 0.075;
+        const x = Math.cos(angle) * radius;
+        const y = -size * 0.4 + Math.sin(angle) * radius;
+        if (index === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = '#1267b3';
+      ctx.beginPath();
+      ctx.moveTo(0, -size * 0.52);
+      ctx.lineTo(size * 0.11, -size * 0.38);
+      ctx.lineTo(0, -size * 0.24);
+      ctx.lineTo(-size * 0.11, -size * 0.38);
+      ctx.closePath();
+      ctx.fill();
+    }
 
     if (!this.reducedMotion) {
-      ctx.strokeStyle = '#fff4b0';
+      ctx.strokeStyle = special ? '#fff3a6' : '#fff4b0';
       ctx.lineWidth = Math.max(1, size * 0.035);
-      const sparkle = size * (0.55 + Math.sin(this.time * 6 + entity.id) * 0.08);
+      const sparkle = size * ((special ? 0.7 : 0.55) + Math.sin(this.time * 6 + entity.id) * 0.08);
       ctx.beginPath();
       ctx.moveTo(-sparkle, -size * 0.9);
       ctx.lineTo(-sparkle, -size * 0.55);
@@ -671,6 +719,9 @@ export class Renderer {
     ctx.fill();
 
     ctx.save();
+    if (state.invulnerableRemaining > 0) {
+      ctx.globalAlpha = this.reducedMotion ? 0.65 : (Math.floor(state.invulnerableRemaining * 12) % 2 === 0 ? 0.35 : 1);
+    }
     ctx.translate(point.x, point.y - bob);
     ctx.rotate((state.lane - this.lanePosition) * -0.13 + runTilt);
 

@@ -66,6 +66,15 @@ export class AudioEngine {
       if (name === 'collect') {
         this.tone(880, 0.09, { type: 'sine', volume: 0.07 });
         this.tone(1320, 0.14, { type: 'sine', volume: 0.05, delay: 0.07 });
+      } else if (name === 'life') {
+        this.tone(659, 0.12, { type: 'triangle', volume: 0.06 });
+        this.tone(880, 0.12, { type: 'triangle', volume: 0.06, delay: 0.1 });
+        this.tone(1175, 0.2, { type: 'triangle', volume: 0.05, delay: 0.2 });
+      } else if (name === 'magnet') {
+        this.tone(440, 0.16, { type: 'sine', volume: 0.05, endFrequency: 880 });
+        this.tone(660, 0.2, { type: 'sine', volume: 0.05, endFrequency: 1320, delay: 0.12 });
+      } else if (name === 'lifeLost') {
+        this.tone(240, 0.22, { type: 'sawtooth', volume: 0.05, endFrequency: 120 });
       } else if (name === 'jump') {
         this.tone(280, 0.18, { type: 'triangle', endFrequency: 620, volume: 0.05 });
       } else if (name === 'crash') {

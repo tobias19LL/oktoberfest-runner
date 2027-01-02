@@ -24,6 +24,14 @@ Alternativ funktioniert jeder statische Webserver im Repository-Verzeichnis.
 | Pause | `Esc` oder `P` | Pause-Button |
 | Starten / neu starten | `Enter` | Button |
 
+## Leben und Spezial-Maße
+
+- Du startest mit einem Leben und kannst maximal drei Leben besitzen.
+- Goldene Spezial-Maßkrüge erscheinen erstmals nach acht Sekunden und danach alle 20 Sekunden.
+- Unter drei Leben geben sie ein Extraleben. Bei drei Leben aktivieren sie stattdessen den Magneten für fünf Sekunden.
+- Der Magnet sammelt normale und spezielle Maßkrüge auf allen Spuren ein, sobald sie die Spielerhöhe erreichen. Bierfässer werden nicht angezogen.
+- Ein nicht tödlicher Fass-Treffer kostet ein Leben und gibt anschließend 1,5 Sekunden Unverwundbarkeit.
+
 Der Highscore und die Sound-Einstellung werden lokal im Browser gespeichert. Die Musik und Soundeffekte werden mit der Web Audio API erzeugt.
 
 ## Tests und Checks
@@ -33,7 +41,7 @@ npm test
 npm run check
 ```
 
-Die Tests decken Spurwechsel, Sprung und Fast Fall, Pause, Maßkrug-Sammlung, Fass-Kollisionen, sichere Ausweichspuren, Tempolimit und große Frame-Deltas ab.
+Die Tests decken Spurwechsel, Sprung und Fast Fall, Pause, Maßkrug-Sammlung, Fass-Kollisionen, Leben, Spezial-Maßkrüge, Magnetdauer und spurübergreifende Sammlung, sichere Ausweichspuren, Tempolimit und große Frame-Deltas ab.
 
 ## Projektstruktur
 
